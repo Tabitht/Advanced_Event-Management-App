@@ -1,11 +1,13 @@
 /**
  * @module src/types/purchase.types.ts
- * @description holds the types declaration for the purchase objects
+ * @description Types for ticket purchase operations.
  */
-interface PurchaseTicketsInput {
-  ticketTypeId: string;
-  quantity: number;
-  attendeeEmails: string[];
+
+import type { PurchaseTicketInput } from "../ValidationSchemas/purchase.Schema.js";
+
+interface InitializeTicketPurchaseInput extends PurchaseTicketInput {
+  userId: string;
+  eventId: string;
 }
 
-export type { PurchaseTicketsInput };
+export type { PurchaseTicketInput, InitializeTicketPurchaseInput };

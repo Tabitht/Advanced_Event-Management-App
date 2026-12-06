@@ -7,15 +7,19 @@ interface InitializePaymentPayload {
   email: string;
   amount: number; // in kobo
   reference: string;
+  currency?: string; // default is NGN
 }
 
 interface PaystackInitResponse {
+  status: true;
+  message: string;
   data: {
     authorization_url: string;
     access_code: string;
     reference: string;
   };
 }
+
 interface PaystackErrorResponse {
   message?: string;
   status?: boolean;

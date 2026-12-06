@@ -2,8 +2,8 @@
  * @module src/Services/event.services.ts
  * @description holds crud operation and logic for event-related operations.
  */
-import prisma from "../config/prisma.js";
-import { EventData, UpdateEventData } from "../types/event.types.js";
+import prisma from "../Config/prisma.js";
+import { EventData, UpdateEventData } from "../Types/event.type.js";
 import { Event } from "@prisma/client";
 import HttpError from "../Utils/httpError.js";
 

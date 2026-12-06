@@ -1,29 +1,31 @@
 model Payment {
-  id                String @id @default(cuid())
+  id String @id @default(cuid())
 
-  orderId           String
+  orderId String
 
-  provider          PaymentProvider
-  providerTxId      String? @unique
+  provider     PaymentProvider
+  providerTxId String?         @unique
 
-  amount            Int
-  currency          String
+  amount   Int
+  currency String
 
-  status            PaymentStatus
+  status PaymentStatus
 
-  paidAt            DateTime?
+  paidAt DateTime?
 
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   order Order @relation(fields: [orderId], references: [id])
 }
+
 enum PaymentStatus {
   PENDING
   SUCCESS
   FAILED
   REFUNDED
 }
+
 enum PaymentProvider {
   STRIPE
   PAYSTACK

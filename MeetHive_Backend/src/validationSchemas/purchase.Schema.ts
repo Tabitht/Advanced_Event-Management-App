@@ -1,30 +1,29 @@
 /**
  * @module src/validationSchemas/purchase.Schema.ts
- * @description Middleware for validation schemas on purchase data using Zod.
+ * @description Runtime validation for ticket purchases.
  */
 
 import { z } from "zod";
 
-/**
- * @description Validation schema for purchasing a ticket
- * @type {Object} PurchaseSchema
- * @property {string} ticketType - The type of ticket to be purchased
- * @property {int} quantity - the number of ticket to be bought
- * @property {array} attendeeEmails - Emails of tickets user buying tickets/ group tickets users email
- */
 const PurchaseSchema = z
   .object({
-    ticketType: z.string().min(1, "Ticket type is required"),
+    ticketTypeId: z.string().trim().min(1, "Ticket type is required"),
+
     quantity: z
       .number()
       .int("Quantity must be an integer")
-      .min(1, "Quantity must be at least 1"),
+      .min(1, "Quantity must be at least 1")
+      .max(10, "You can purchase a maximum of 10 tickets per order"),
+
+    payerEmail: z.email("A valid payer email is required"),
+
     attendeeEmails: z
-      .array(z.email("Invalid email address"))
-      .min(1, "At least one attendee email is required"),
+      .array(z.email("Invalid attendee email address"))
+      .max(10, "You cannot assign more than 10 attendee emails")
+      .default([]),
   })
   .superRefine((data, ctx) => {
-    if (data.attendeeEmails && data.attendeeEmails.length > data.quantity) {
+    if (data.attendeeEmails.length > data.quantity) {
       ctx.addIssue({
         code: "custom",
         path: ["attendeeEmails"],

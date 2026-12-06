@@ -1,17 +1,16 @@
 /**
- * @module src/types/user.types.ts
- * @description holds the types declaration for the user objects
+ * @module src/Types/user.types.ts
+ * @description Types for authenticated users and requests.
  */
-import { Request } from "express";
 
-interface AuthenticationRequest extends Request {
-  user?: { id: string; email: string; role?: string };
+import type { Request } from "express";
+import type { Role } from "@prisma/client";
+
+export interface AuthenticatedUser {
+  id: string;
+  role: Role;
 }
 
-interface UserData {
-  name: string;
-  email: string;
-  password: string;
-  avatarUrl?: string;
+export interface AuthenticationRequest extends Request {
+  user?: AuthenticatedUser;
 }
-export type { AuthenticationRequest, UserData };

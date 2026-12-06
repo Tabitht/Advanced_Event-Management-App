@@ -1,25 +1,25 @@
 model User {
-  id                  String         @id @default(cuid())
-  name                String?
-  email               String         @unique
-  hashedPassword      String
-  role                Role           @default(USER) //Role e.g User, Organizer or Admin etc
-  avatarUrl           String?                       //Url to profile picture
-  isEmailVerified     Boolean        @default(false)
-  isDeleted           Boolean        @default(false)
-  deletedAt           DateTime?      
-  createdAt           DateTime       @default(now())
-  updatedAt           DateTime       @updatedAt
+  id              String    @id @default(cuid())
+  name            String?
+  email           String    @unique
+  hashedPassword  String
+  role            Role      @default(USER) //Role e.g User, Organizer or Admin etc
+  avatarUrl       String? //Url to profile picture
+  isEmailVerified Boolean   @default(false)
+  isDeleted       Boolean   @default(false)
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   //Relations
-  refreshTokens       RefreshToken[]
-  resetTokens         ResetToken[]
-  verificationTokens  VerificationToken[]
-  subscriptions       Subscription[]
-  orders              Order[]
-  registrations       Registration[]
-  tickets             Ticket[]
-  organizer           Organizer?          // users that are organizers as well
+  refreshTokens      RefreshToken[]
+  resetTokens        ResetToken[]
+  verificationTokens VerificationToken[]
+  subscriptions      Subscription[]
+  orders             Order[]
+  registrations      Registration[]
+  tickets            Ticket[]
+  organizer          Organizer? // users that are organizers as well
 }
 
 /// Enum for roles

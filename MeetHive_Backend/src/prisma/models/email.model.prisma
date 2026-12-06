@@ -1,0 +1,39 @@
+model OutboxEmail {
+  id               String            @id @default(cuid())
+  deduplicationKey String            @unique
+  recipient        String
+  type             OutboxEmailType
+  status           OutboxEmailStatus @default(PENDING)
+
+  // AES-256-GCM encrypted payload containing sensitive email data.
+  encryptedPayload String
+
+  attempts    Int      @default(0)
+  maxAttempts Int      @default(5)
+  availableAt DateTime @default(now())
+
+  // Used for safe worker claiming and recovery.
+  lockedAt  DateTime?
+  lockToken String?
+
+  sentAt    DateTime?
+  lastError String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, availableAt])
+  @@index([status, lockedAt])
+}
+
+enum OutboxEmailStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+}
+
+enum OutboxEmailType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}

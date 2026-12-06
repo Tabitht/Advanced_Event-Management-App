@@ -11,7 +11,7 @@ import {
   CreateEventSchema,
   UpdateEventSchema,
   PublishEventSchema,
-} from "../../validationSchemas/event.Schema.js";
+} from "../../ValidationSchemas/event.Schema.js";
 import {
   createEventController,
   updateEventController,

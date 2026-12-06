@@ -1,52 +1,101 @@
 /**
- * @module src/Utils/jwt
- * @description Utility functions for generating and verifying JSON Web Tokens (JWT).
+ * @module src/Utils/jwt.ts
+ * @description Secure JWT generation and verification utilities.
  */
-import jwt, { SignOptions } from "jsonwebtoken";
 
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
-  throw new Error("JWT_SECRET is not defined in environment variables");
+import jwt, { type JwtPayload, type SignOptions } from "jsonwebtoken";
+
+import { Role } from "@prisma/client";
+
+import { env } from "../Config/env.js";
+
+// TYPES
+
+export interface AccessTokenPayload {
+  sub: string;
+  role: Role;
 }
 
-const ACCESS_TOKEN_EXPIRES_IN = Number(process.env.ACCESS_TOKEN_EXPIRES_IN);
-const JWT_ISSUER = process.env.JWT_ISSUER;
-const JWT_AUDIENCE = process.env.JWT_AUDIENCE;
+// VALIDATION HELPERS
 
 /**
- * @function generateAccessToken
- * @description Generates a JWT access token for a user
- * @param {Object} user - The user object containing the id and role
- * @param {string} user.id - The user's unique ID
- * @param {string} user.role - The user's role.
- * @returns {string} The signed JWT token.
+ * Checks whether a value is a valid application role.
  */
-const generateAccessToken = (user: { id: string; role: string }): string => {
+const isValidRole = (value: unknown): value is Role => {
+  return (
+    value === Role.USER || value === Role.ORGANIZER || value === Role.ADMIN
+  );
+};
+
+// JWT GENERATION
+
+/**
+ * Generates a signed access token.
+ *
+ * @param user Authenticated user's ID and role.
+ * @returns Signed JWT.
+ */
+export const generateAccessToken = (user: {
+  id: string;
+  role: Role;
+}): string => {
+  if (!user.id.trim()) {
+    throw new TypeError("A valid user ID is required.");
+  }
+
   const payload = {
     sub: user.id,
     role: user.role,
   };
+
   const options: SignOptions = {
-    issuer: JWT_ISSUER,
-    audience: JWT_AUDIENCE,
-    expiresIn: ACCESS_TOKEN_EXPIRES_IN,
+    algorithm: "HS256",
+    issuer: env.JWT_ISSUER,
+    audience: env.JWT_AUDIENCE,
+    expiresIn: env.ACCESS_TOKEN_EXPIRES_IN,
   };
-  return jwt.sign(payload, JWT_SECRET, options);
+
+  return jwt.sign(payload, env.JWT_SECRET, options);
 };
+
+// JWT VERIFICATION
 
 /**
- * @function verifyAccessToken
- * @description Verifies a JWT and returns the decoded payload.
- * @param {string} token - The JWT to be verified.
- * @returns {object|string} The decoded payload if the token is valid.
- * @throws Will throw an error if the token is missing or invalid.
+ * Verifies an access token and validates its payload.
+ *
+ * @param token JWT received from the client.
+ * @returns Validated access-token payload.
+ *
+ * @throws JsonWebTokenError when the token is invalid.
+ * @throws TokenExpiredError when the token has expired.
  */
-const verifyAccessToken = (token: string): object | string => {
-  const decoded = jwt.verify(token, JWT_SECRET, {
-    issuer: JWT_ISSUER,
-    audience: JWT_AUDIENCE,
-  });
-  return decoded;
-};
+export const verifyAccessToken = (token: string): AccessTokenPayload => {
+  if (!token || typeof token !== "string") {
+    throw new TypeError("A valid access token is required.");
+  }
 
-export { generateAccessToken, verifyAccessToken };
+  const decoded = jwt.verify(token, env.JWT_SECRET, {
+    algorithms: ["HS256"],
+    issuer: env.JWT_ISSUER,
+    audience: env.JWT_AUDIENCE,
+  });
+
+  if (typeof decoded === "string") {
+    throw new jwt.JsonWebTokenError("Invalid access token payload.");
+  }
+
+  const payload: JwtPayload = decoded;
+
+  if (
+    typeof payload.sub !== "string" ||
+    payload.sub.length === 0 ||
+    !isValidRole(payload.role)
+  ) {
+    throw new jwt.JsonWebTokenError("Invalid access token payload.");
+  }
+
+  return {
+    sub: payload.sub,
+    role: payload.role,
+  };
+};

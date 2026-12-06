@@ -1,29 +1,28 @@
 /**
  * @module src/Middleware/validation.middleware.ts
- * @description Middleware to validate request bodies against Zod schemas.
+ * @description Validates request bodies against Zod schemas.
  */
-import { Request, Response, NextFunction } from "express";
-import { ZodType, ZodError } from "zod";
+
+import type { Request, Response, NextFunction } from "express";
+import type { ZodType } from "zod";
 import HttpError from "../Utils/httpError.js";
 
-/**
- * @function validate
- * @description Middleware to validate request bodies against a given Zod schema.
- * @param schema - Zod schema to validate against
- */
 const validate =
   (schema: ZodType) =>
-  (request: Request, _response: Response, next: NextFunction) => {
-    try {
-      schema.parse(request.body);
-      next();
-    } catch (error) {
-      if (error instanceof ZodError) {
-        const message = error.issues.map((e) => e.message).join(", ");
-        next(new HttpError(400, message));
-      } else {
-        next(new HttpError(400, "Invalid request data"));
-      }
+  (request: Request, _response: Response, next: NextFunction): void => {
+    const result = schema.safeParse(request.body);
+
+    if (!result.success) {
+      const message = result.error.issues
+        .map((issue) => `${issue.path.join(".") || "body"}: ${issue.message}`)
+        .join(", ");
+
+      next(new HttpError(400, message));
+      return;
     }
+
+    request.body = result.data;
+    next();
   };
+
 export default validate;

@@ -1,61 +1,63 @@
 model TicketMaster {
-  id                String @id @default(cuid())
+  id        String   @id @default(cuid())
+  orderId   String   @unique
+  code      String   @unique
+  createdAt DateTime @default(now())
 
-  orderId           String @unique
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
-  purchaserUserId   String
-  eventId           String
-
-  ticketTypeId      String
-
-  totalQty          Int
-  remainingQty      Int
-
-  createdAt         DateTime @default(now())
-
-  order             Order @relation(fields: [orderId], references: [id])
-  ticketType      EventTicketType @relation(fields: [ticketTypeId], references: [id])
-  
-  tickets     Ticket[]
+  items    TicketMasterItem[]
+  scanLogs ScanLog[]
 }
 
-model  Ticket {
-    id                  String      @id   @default(cuid())
-    masterId            String
-    code                String      @unique
-    email               String      @unique
-    assignedUserId      String
-    status              Status      @default(ISSUED)
-    createdAt           DateTime    @default(now())
+model TicketMasterItem {
+  id          String   @id @default(cuid())
+  masterId    String
+  orderItemId String   @unique
+  createdAt   DateTime @default(now())
 
-    ticketMaster        TicketMaster @relation(fields: [masterId], references: [id])
-    user                User         @relation(fields: [assignedUserId], references: [id]) 
-    registrations       Registration[] 
-}       
+  master    TicketMaster @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  orderItem OrderItem    @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  tickets Ticket[]
+}
+
+model Ticket {
+  id             String    @id @default(cuid())
+  masterItemId   String
+  code           String    @unique
+  email          String?
+  assignedUserId String?
+  claimTokenHash String?   @unique
+  claimExpiresAt DateTime?
+  claimedAt      DateTime?
+  status         Status    @default(ISSUED)
+  createdAt      DateTime  @default(now())
+
+  ticketMasterItem TicketMasterItem @relation(fields: [masterItemId], references: [id], onDelete: Cascade)
+  user             User?            @relation(fields: [assignedUserId], references: [id])
+
+  registrations Registration[]
+  scanLogs      ScanLog[]
+}
 
 model EventTicketType {
   id          String   @id @default(cuid())
-
   eventId     String
-
   name        String
   description String?
-
   price       Int
   quantity    Int
-  sold        Int @default(0)
-  reserved    Int @default(0)
-
+  sold        Int      @default(0)
+  reserved    Int      @default(0)
   createdAt   DateTime @default(now())
 
-  //Relations
-  event Event @relation(fields: [eventId], references: [id])
-  ticketsMaster TicketMaster[]
-  orderItem         OrderItem[]
+  event      Event       @relation(fields: [eventId], references: [id])
+  orderItems OrderItem[]
 }
 
 enum Status {
-    ISSUED
-    USED
-    CANCELLED
+  ISSUED
+  USED
+  CANCELLED
 }

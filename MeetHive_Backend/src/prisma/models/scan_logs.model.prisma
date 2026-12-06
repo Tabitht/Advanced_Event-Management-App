@@ -4,4 +4,7 @@ model ScanLog {
   masterId  String
   scannedAt DateTime @default(now())
   status    String
+
+  ticket Ticket?      @relation(fields: [ticketId], references: [id])
+  master TicketMaster @relation(fields: [masterId], references: [id])
 }

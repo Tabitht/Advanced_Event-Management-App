@@ -31,6 +31,6 @@
     "isolatedModules": true,
     "skipLibCheck": true
   },
-  "include": ["src", "src/types"],
+  "include": ["src", "src/Types"],
   "exclude": ["node_modules", "dist"]
 }

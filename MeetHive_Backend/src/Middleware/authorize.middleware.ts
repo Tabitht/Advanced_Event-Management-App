@@ -3,7 +3,7 @@
  * @description Middleware for role-based authorization.
  */
 import { NextFunction, Response } from "express";
-import { AuthenticationRequest } from "../types/user.types.js";
+import { AuthenticationRequest } from "../Types/user.types.js";
 import HttpError from "../Utils/httpError.js";
 
 /**

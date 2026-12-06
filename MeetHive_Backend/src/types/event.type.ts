@@ -1,6 +1,6 @@
 /**
- * @module src/types/event.types.ts
- * @description holds the types declaration for the event objects
+ * @module src/types/event.type.ts
+ * @description holds the type declaration for the event objects
  */
 
 interface EventData {

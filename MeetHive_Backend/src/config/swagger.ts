@@ -1,0 +1,43 @@
+import swaggerJsdoc from "swagger-jsdoc";
+import { env } from "./env.js";
+
+const swaggerOptions: swaggerJsdoc.Options = {
+  definition: {
+    openapi: "3.0.3",
+    info: {
+      title: "MeetHive API",
+      version: "1.0.0",
+      description:
+        "API documentation for the MeetHive event management marketplace.",
+    },
+    servers: [
+      {
+        url: `http://localhost:${env.PORT}`,
+        description: "Local development server",
+      },
+    ],
+    components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: "http",
+          scheme: "bearer",
+          bearerFormat: "JWT",
+          description:
+            "JWT access token. Enter the access token without the Bearer prefix.",
+        },
+        refreshCookie: {
+          type: "apiKey",
+          in: "cookie",
+          name: "refreshToken",
+          description:
+            "HttpOnly refresh token cookie. This cookie is set by the login or refresh endpoint and is sent automatically by the browser.",
+        },
+      },
+    },
+  },
+  apis: ["src/Routes/**/*.ts", "src/Controllers/**/*.ts"],
+};
+
+const swaggerSpec = swaggerJsdoc(swaggerOptions);
+
+export default swaggerSpec;

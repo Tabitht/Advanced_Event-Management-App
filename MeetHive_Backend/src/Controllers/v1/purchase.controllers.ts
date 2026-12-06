@@ -1,37 +1,41 @@
 /**
- * @module src/Controllers/purchase.controllers.ts
- * @description Controller layer for handling purchase-related HTTP requests.
+ * @module src/Controllers/v1/purchase.controllers.ts
+ * @description Handles ticket purchase HTTP requests.
  */
 
-import { Response, NextFunction } from "express";
-import { AuthenticationRequest } from "../../types/user.types.js";
+import type { Response, NextFunction } from "express";
+import type { AuthenticationRequest } from "../../Types/user.types.js";
+import type { PurchaseTicketInput } from "../../ValidationSchemas/purchase.Schema.js";
 import { initializeTicketPurchase } from "../../Services/purchase.services.js";
+import HttpError from "../../Utils/httpError.js";
 
-/**
- * @controller purchaseTicketsController
- * @description Initializes the purchase of an event tickets.
- * @param {Request} request - Authenticated request object
- * @param {Response} response - Express response object
- * @param {NextFunction} next - Express next middleware function
- * @returns {Promise<Response>} JSON response
- */
 const purchaseTicketsController = async (
   request: AuthenticationRequest,
   response: Response,
   next: NextFunction
 ): Promise<Response | void> => {
   try {
-    const eventId = request.params.eventId;
+    const { eventId } = request.params;
+    const userId = request.user?.id;
+
     if (!eventId) {
-      return response.status(400).json({ error: "eventId is required" });
+      throw new HttpError(400, "Event ID is required");
     }
+
+    if (!userId) {
+      throw new HttpError(401, "Authentication is required");
+    }
+
+    const purchaseData = request.body as PurchaseTicketInput;
+
     const result = await initializeTicketPurchase({
-      userId: request.user?.id,
+      userId,
       eventId,
-      ...request.body,
+      ...purchaseData,
     });
-    return response.status(201).json({ result });
-  } catch (error) {
+
+    return response.status(201).json(result);
+  } catch (error: unknown) {
     next(error);
   }
 };

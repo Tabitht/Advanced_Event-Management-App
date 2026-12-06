@@ -2,12 +2,12 @@
  * @module src/Services/organizer.services.ts
  * @description holds the crud operation and logic for the organizer feature
  */
-import prisma from "../config/prisma.js";
+import prisma from "../Config/prisma.js";
 import { Organizer, Role } from "@prisma/client";
 import {
   OrganizerData,
   UpdateOrganizerData,
-} from "../types/organizer.types.js";
+} from "../Types/organizer.types.js";
 import HttpError from "../Utils/httpError.js";
 
 /**
@@ -106,7 +106,7 @@ const getSingleOrganizer = async (
   const organizerData = await prisma.organizer.findUnique({
     where: { id: organizer_id },
     include: {
-      event: {
+      events: {
         where: {
           startAt: {
             gte: new Date(),

@@ -1,73 +1,50 @@
 /**
- * @module src/Utils/crypto
- * @description Utility functions for generating secure tokens.
+ * @module src/Utils/refreshTokens.ts
+ * @description Cryptographic utilities for authentication tokens.
+ *
+ * This module is deliberately independent of database operations.
  */
-import crypto from "crypto";
-import prisma from "../config/prisma.js";
-import { Prisma } from "@prisma/client";
-import HttpError from "./httpError.js";
+
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 /**
- * @function generateToken
- * @description Generates a secure random token.
- * @param {number} length - The length of the token in bytes (default is 64).
- * @returns {string} A hexadecimal string representation of the token.
+ * Generates a cryptographically secure opaque token.
+ *
+ * @param bytes Number of random bytes to generate.
+ * @returns A hexadecimal token.
+ *
+ * 64 bytes produce a 128-character hexadecimal token.
  */
-const generateToken = (length: number = 64): string => {
-  return crypto.randomBytes(length).toString("hex");
+export const generateToken = (bytes = 64): string => {
+  if (!Number.isSafeInteger(bytes) || bytes < 32 || bytes > 128) {
+    throw new RangeError(
+      "Token byte length must be an integer between 32 and 128."
+    );
+  }
+
+  return randomBytes(bytes).toString("hex");
 };
 
 /**
- * @function hashToken
- * @description Hashes a token using SHA-256.
- * @param {string} token - The token to be hashed.
- * @returns {string} A hexadecimal string representation of the hashed token.
+ * Generates a unique refresh-token family identifier.
+ *
+ * Every token created during a refresh-token rotation
+ * must retain the original family identifier.
  */
-const hashToken = (token: string): string => {
-  return crypto.createHash("sha256").update(token).digest("hex");
+export const generateTokenFamilyId = (): string => {
+  return randomUUID();
 };
 
 /**
- * @function validateExistingToken
- * @description validates an existing refresh token in the database to make sure it is valid
- * @param {string} hashedToken - The token to validate
- * @returns {Object} the validated token object
- * @throws - throws an error if there is no token or token is revoked or expired
+ * Hashes an opaque token using SHA-256.
+ *
+ * Only the hash should be persisted in the database.
+ * The raw token should only be delivered to the client.
  */
-const validateExistingToken = async (
-  hashedToken: string
-): Promise<
-  Prisma.RefreshTokenGetPayload<{
-    include: { user: { select: { role: true } } };
-  }>
-> => {
-  const gracePeriod = 60;
-  const token = await prisma.refreshToken.findUnique({
-    where: { hashedToken },
-    include: {
-      user: {
-        select: {
-          role: true,
-        },
-      },
-    },
-  });
-
-  if (!token) {
-    throw new HttpError(401, "Token not found");
-  }
-  if (token.revoked) {
-    throw new HttpError(401, "Token already revoked");
-  }
-  if (new Date() > new Date(token.expiresAt.getTime() + gracePeriod)) {
-    throw new HttpError(401, "Token expired");
+export const hashToken = (token: string): string => {
+  if (typeof token !== "string" || token.length === 0) {
+    throw new TypeError("A non-empty token is required.");
   }
 
-  const user = await prisma.user.findUnique({ where: { id: token.userId } });
-  if (!user?.isEmailVerified) {
-    throw new HttpError(403, "Account not verified");
-  }
-  return token;
+  return createHash("sha256").update(token, "utf8").digest("hex");
 };
-
-export { generateToken, hashToken, validateExistingToken };
