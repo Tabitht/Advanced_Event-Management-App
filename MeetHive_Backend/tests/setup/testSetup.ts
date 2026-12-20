@@ -1,6 +1,6 @@
 import { afterAll } from "vitest";
-import { env } from "../../src/config/env.js";
-import prisma from "../../src/config/prisma.js";
+import { env } from "../../src/Config/env.js";
+import prisma from "../../src/Config/prisma.js";
 
 // Tests must never run against a non-test environment.
 if (env.NODE_ENV !== "test") {

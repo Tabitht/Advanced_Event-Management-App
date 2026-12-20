@@ -1,10 +1,15 @@
 /**
  * @module src/Routes/v1/health.routes.ts
- * @description Health-check routes.
+ * @description Application liveness and readiness routes.
  */
 
 import { Router } from "express";
-import { healthCheck } from "../../Controllers/v1/health.controllers.js";
+
+import {
+  healthCheck,
+  livenessCheck,
+  readinessCheck,
+} from "../../Controllers/v1/health.controllers.js";
 
 const router = Router();
 
@@ -15,61 +20,43 @@ const router = Router();
  *     tags:
  *       - Health
  *     summary: Check API and database health
- *     description: Checks whether the MeetHive API is running and can successfully communicate with the database. This endpoint does not require authentication.
+ *     description: Backward-compatible readiness check.
  *     responses:
  *       200:
- *         description: API and database are healthy.
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 status:
- *                   type: string
- *                   example: success
- *                 message:
- *                   type: string
- *                   example: MeetHive API is healthy
- *                 data:
- *                   type: object
- *                   properties:
- *                     application:
- *                       type: string
- *                       example: up
- *                     database:
- *                       type: string
- *                       example: up
- *                     timestamp:
- *                       type: string
- *                       format: date-time
- *                       example: "2026-11-29T10:30:00.000Z"
+ *         description: Application and database are healthy.
  *       503:
- *         description: API is running, but the database is unavailable.
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 status:
- *                   type: string
- *                   example: error
- *                 message:
- *                   type: string
- *                   example: Service temporarily unavailable
- *                 data:
- *                   type: object
- *                   properties:
- *                     application:
- *                       type: string
- *                       example: up
- *                     database:
- *                       type: string
- *                       example: down
- *                     timestamp:
- *                       type: string
- *                       format: date-time
- *                       example: "2026-11-29T10:30:00.000Z"
+ *         description: Database is unavailable.
  */
 router.get("/", healthCheck);
+
+/**
+ * @openapi
+ * /api/v1/health/live:
+ *   get:
+ *     tags:
+ *       - Health
+ *     summary: Check application liveness
+ *     description: Checks whether the application process is running. Does not depend on database connectivity.
+ *     responses:
+ *       200:
+ *         description: Application process is alive.
+ */
+router.get("/live", livenessCheck);
+
+/**
+ * @openapi
+ * /api/v1/health/ready:
+ *   get:
+ *     tags:
+ *       - Health
+ *     summary: Check application readiness
+ *     description: Checks whether the application can communicate with its database.
+ *     responses:
+ *       200:
+ *         description: Application is ready.
+ *       503:
+ *         description: Application is not ready to serve database-dependent requests.
+ */
+router.get("/ready", readinessCheck);
 
 export default router;

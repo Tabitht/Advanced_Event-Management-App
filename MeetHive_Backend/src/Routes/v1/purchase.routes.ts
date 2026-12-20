@@ -11,9 +11,34 @@ import { purchaseTicketsController } from "../../Controllers/v1/purchase.control
 const router = Router();
 
 /**
- * @route POST /api/v1/events/:eventId/purchase
- * @description initiates the purchase of a ticket
- * @access Private
+ * @swagger
+ * /api/v1/events/{eventId}/purchase:
+ *   post:
+ *     summary: Create an order and initialize payment
+ *     tags: [Purchases]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - { in: path, name: eventId, required: true, schema: { type: string } }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [ticketTypeId, quantity, payerEmail]
+ *             properties:
+ *               ticketTypeId: { type: string }
+ *               quantity: { type: integer, minimum: 1, maximum: 10 }
+ *               payerEmail: { type: string, format: email }
+ *               attendeeEmails:
+ *                 type: array
+ *                 items: { type: string, format: email }
+ *     responses:
+ *       201: { description: Payment initialization returned }
+ *       400: { description: Invalid purchase input }
+ *       401: { description: Authentication required }
+ *       409: { description: Inventory unavailable or concurrent conflict }
  */
 router.post(
   "/:eventId/purchase",
@@ -21,3 +46,5 @@ router.post(
   validate(PurchaseSchema),
   purchaseTicketsController
 );
+
+export default router;

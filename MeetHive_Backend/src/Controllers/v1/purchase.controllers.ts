@@ -6,7 +6,7 @@
 import type { Response, NextFunction } from "express";
 import type { AuthenticationRequest } from "../../Types/user.types.js";
 import type { PurchaseTicketInput } from "../../ValidationSchemas/purchase.Schema.js";
-import { initializeTicketPurchase } from "../../Services/purchase.services.js";
+import { purchaseService } from "../../Dependencies/index.js";
 import HttpError from "../../Utils/httpError.js";
 
 const purchaseTicketsController = async (
@@ -28,7 +28,7 @@ const purchaseTicketsController = async (
 
     const purchaseData = request.body as PurchaseTicketInput;
 
-    const result = await initializeTicketPurchase({
+    const result = await purchaseService.initializeTicketPurchase({
       userId,
       eventId,
       ...purchaseData,

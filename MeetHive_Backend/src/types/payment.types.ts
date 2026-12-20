@@ -25,8 +25,16 @@ interface PaystackErrorResponse {
   status?: boolean;
 }
 
+interface PaystackVerificationData {
+  status: string;
+  reference: string;
+  amount: number;
+  currency: string;
+}
+
 export type {
   InitializePaymentPayload,
   PaystackInitResponse,
   PaystackErrorResponse,
+  PaystackVerificationData,
 };

@@ -50,6 +50,9 @@ model EventTicketType {
   quantity    Int
   sold        Int      @default(0)
   reserved    Int      @default(0)
+  saleStartsAt DateTime?
+  saleEndsAt   DateTime?
+  isActive     Boolean  @default(true)
   createdAt   DateTime @default(now())
 
   event      Event       @relation(fields: [eventId], references: [id])
@@ -60,4 +63,30 @@ enum Status {
   ISSUED
   USED
   CANCELLED
+}
+
+model TicketFulfillment {
+  id        String                   @id @default(cuid())
+  orderId   String                   @unique
+  status    TicketFulfillmentStatus  @default(PENDING)
+  attempts  Int                      @default(0)
+  maxAttempts Int                    @default(5)
+  availableAt DateTime               @default(now())
+  lockedAt  DateTime?
+  lockToken String?
+  completedAt DateTime?
+  lastError String?
+  createdAt DateTime                 @default(now())
+  updatedAt DateTime                 @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([status, availableAt])
+}
+
+enum TicketFulfillmentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
 }

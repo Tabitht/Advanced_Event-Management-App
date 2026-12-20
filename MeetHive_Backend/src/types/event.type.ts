@@ -5,7 +5,7 @@
 
 interface EventData {
   title: string;
-  descripton?: string;
+  description?: string;
   category?: string;
   startAt: Date;
   endAt: Date;
@@ -14,6 +14,20 @@ interface EventData {
   isPublished?: boolean;
 }
 
-type UpdateEventData = Partial<EventData>;
+type UpdateEventData = Partial<
+  Omit<EventData, "isPublished"> & {
+    isPublished?: boolean;
+    isArchived?: boolean;
+  }
+>;
 
-export type { EventData, UpdateEventData };
+interface EventListQuery {
+  page: number;
+  limit: number;
+  category?: string;
+  search?: string;
+  sortBy: "createdAt" | "startAt";
+  sortOrder: "asc" | "desc";
+}
+
+export type { EventData, UpdateEventData, EventListQuery };

@@ -4,8 +4,9 @@
  */
 
 import type { Request, Response, NextFunction } from "express";
-import { verifyPaystackSignature } from "../../Utils/paystackWebhook.js";
-import { handlePaystackWebhook } from "../../Services/payment.services.js";
+import { paymentService } from "../../Dependencies/index.js";
+import type { AuthenticationRequest } from "../../Types/user.types.js";
+import HttpError from "../../Utils/httpError.js";
 
 const paystackWebhook = async (
   request: Request,
@@ -21,7 +22,10 @@ const paystackWebhook = async (
       });
     }
 
-    const isValid = verifyPaystackSignature(request.body, signature);
+    const isValid = paymentService.verifyWebhookSignature(
+      request.body,
+      signature
+    );
 
     if (!isValid) {
       return response.status(401).json({
@@ -39,7 +43,7 @@ const paystackWebhook = async (
       });
     }
 
-    await handlePaystackWebhook(payload);
+    await paymentService.handlePaystackWebhook(payload);
 
     return response.sendStatus(200);
   } catch (error: unknown) {
@@ -48,3 +52,32 @@ const paystackWebhook = async (
 };
 
 export { paystackWebhook };
+
+const reconcilePayment = async (
+  request: AuthenticationRequest,
+  response: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const userId = request.user?.id;
+    const reference = request.params.reference;
+
+    if (!userId) {
+      throw new HttpError(401, "Authentication is required");
+    }
+
+    if (!reference) {
+      throw new HttpError(400, "Payment reference is required");
+    }
+
+    await paymentService.reconcilePayment(reference, userId);
+    response.status(200).json({
+      success: true,
+      message: "Payment reconciliation completed.",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export { reconcilePayment };

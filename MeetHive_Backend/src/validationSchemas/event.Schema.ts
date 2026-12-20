@@ -66,7 +66,6 @@ const UpdateEventSchema = z
       .optional(),
     endAt: z.coerce.date().optional(),
     capacity: z.number().int().positive().max(100000).optional(),
-    isPublished: z.boolean().optional(),
   })
   .superRefine((data, ctx) => {
     if (data.startAt && data.endAt && data.endAt <= data.startAt) {
@@ -88,35 +87,20 @@ const UpdateEventSchema = z
  * @property {DateTime} endAt - Event end date and time (must be after startAt)
  * @property {int} capacity - Maximum number of attendees (must be a positive integer)
  */
-const PublishEventSchema = z
-  .object({
-    id: z.string(), // event id to publish
-    title: z.string().trim().min(5),
-    description: z.string().trim().min(10),
-    startAt: z.coerce.date().refine((date) => date > new Date(), {
-      message: "Start date must be in the future",
-    }),
-    endAt: z.coerce.date(),
-    capacity: z.number().int().positive(),
-  })
-  .superRefine((data, ctx) => {
-    if (data.endAt <= data.startAt) {
-      ctx.addIssue({
-        path: ["endAt"],
-        message: "End date must be after start date",
-        code: z.ZodIssueCode.custom,
-      });
-    }
+const PublishEventSchema = z.object({}).strict();
 
-    const minStartTime = new Date();
-    minStartTime.setHours(minStartTime.getHours() + 1); // at least 1h from now
-    if (data.startAt < minStartTime) {
-      ctx.addIssue({
-        path: ["startAt"],
-        message: "Event must start at least 1 hour from now",
-        code: z.ZodIssueCode.custom,
-      });
-    }
-  });
+const EventListQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  category: z.string().trim().min(1).max(100).optional(),
+  search: z.string().trim().min(1).max(100).optional(),
+  sortBy: z.enum(["createdAt", "startAt"]).default("createdAt"),
+  sortOrder: z.enum(["asc", "desc"]).default("desc"),
+});
 
-export { CreateEventSchema, UpdateEventSchema, PublishEventSchema };
+export {
+  CreateEventSchema,
+  UpdateEventSchema,
+  PublishEventSchema,
+  EventListQuerySchema,
+};
